@@ -4,23 +4,27 @@ enum class Language { EN, NO }
 
 class CaesarCipher(language: Language) {
 
-    private val alphabet: List<Char> = when (language) {
-        Language.EN -> " abcdefghijklmnopqrstuvwxyz".toList()
-        Language.NO -> " abcdefghijklmnopqrstuvwxyzæøå".toList()
-    }
-
     private val passThrough = setOf('.', ',', '?', '!', '-', '_', '–', '—', ':', ';')
+    private val charToIndex: HashMap<Char, Int>
+    private val indexToChar: HashMap<Int, Char>
+    private val alphabetSize: Int
 
-    private val charToIndex: HashMap<Char, Int> = HashMap<Char, Int>(alphabet.size * 2).also { map ->
-        alphabet.forEachIndexed { index, c -> map[c] = index }
-    }
-
-    private val indexToChar: HashMap<Int, Char> = HashMap<Int, Char>(alphabet.size * 2).also { map ->
-        alphabet.forEachIndexed { index, c -> map[index] = c }
+    init {
+        val alphabet: List<Char> = when (language) {
+            Language.EN -> " abcdefghijklmnopqrstuvwxyz".toList()
+            Language.NO -> " abcdefghijklmnopqrstuvwxyzæøå".toList()
+        }
+        alphabetSize = alphabet.size
+        charToIndex = HashMap<Char, Int>().also { map ->
+            alphabet.forEachIndexed { index, c -> map[c] = index }
+        }
+        indexToChar = HashMap<Int, Char>().also { map ->
+            alphabet.forEachIndexed { index, c -> map[index] = c }
+        }
     }
 
     fun encrypt(text: String, key: Int): String {
-        val size = alphabet.size
+        val size = alphabetSize
         val shift = ((key % size) + size) % size
         return text.lowercase().map { c ->
             when {

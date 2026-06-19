@@ -3,6 +3,7 @@ import caesarcipher.Language
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
 
 class CaesarCipherTest {
 
@@ -74,7 +75,7 @@ class CaesarCipherTest {
         val ex = assertFailsWith<IllegalArgumentException> {
             cipher.encrypt("hello1", 3)
         }
-        assert(ex.message!!.contains("1"))
+        assertTrue(ex.message!!.contains("1"))
     }
 
     @Test
@@ -95,5 +96,17 @@ class CaesarCipherTest {
         val cipher = CaesarCipher(Language.NO)
         // size 30: key 31 == key 1
         assertEquals(cipher.encrypt("hei", 1), cipher.encrypt("hei", 31))
+    }
+
+    @Test
+    fun `letter wraps from end of alphabet to beginning`() {
+        val cipher = CaesarCipher(Language.EN)
+        // EN alphabet is " abcdefghijklmnopqrstuvwxyz" (27 chars, indices 0-26)
+        // 'z' is at index 26, shift 1 wraps to space at index 0
+        assertEquals(" ", cipher.encrypt("z", 1))
+        // 'z' shift 2 wraps to 'a' at index 1
+        assertEquals("a", cipher.encrypt("z", 2))
+        // 'y' is at index 25, shift 2 wraps to space at index 0
+        assertEquals(" ", cipher.encrypt("y", 2))
     }
 }
