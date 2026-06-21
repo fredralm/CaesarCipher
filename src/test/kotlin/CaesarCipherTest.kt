@@ -65,7 +65,7 @@ class CaesarCipherTest {
     @Test
     fun `pass-through characters are unchanged`() {
         val cipher = CaesarCipher(Language.EN)
-        val passThrough = ".,?!-_–—:;"
+        val passThrough = ".,?!-_–—:;\n\r"
         assertEquals(passThrough, cipher.encrypt(passThrough, 5))
     }
 

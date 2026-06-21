@@ -4,7 +4,7 @@ enum class Language { EN, NO }
 
 class CaesarCipher(language: Language) {
 
-    private val passThrough = setOf('.', ',', '?', '!', '-', '_', '–', '—', ':', ';')
+    private val passThrough = setOf('.', ',', '?', '!', '-', '_', '–', '—', ':', ';', '\n', '\r')
     private val charToIndex: HashMap<Char, Int>
     private val indexToChar: HashMap<Int, Char>
     private val alphabetSize: Int
