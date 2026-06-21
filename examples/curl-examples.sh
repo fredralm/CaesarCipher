@@ -3,11 +3,19 @@
 # Start the server first: ./gradlew run
 # Requires: curl, jq
 
+# Decrypt Caesar quotes (Norwegian, key=7)
+printf "lawlyplujlgpzgæolgælhjolygvmghssgæopunz\nnvgvulgpzgzvgiyhålgæohægolgpzguvægkpzæøyilkgibgzvtlæopungøulawljælk\npgohkgyhæolygilgmpyzægpughgåpsshnlgæohugzljvukghægyvtl\ntlugmyllsbgilsplålgæohæg opjogæolbgklzpyl\npgjhtlgpgzh gpgjvuxølylk" > /tmp/caesar_quotes_no.txt && curl -s -X POST http://localhost:8080/cipher/decrypt \
+  -F "file=@/tmp/caesar_quotes_no.txt" \
+  -F "key=7" \
+  -F "language=no" \
+  -F "outputPath=$(pwd)/outputs/decrypted.txt" | jq .
+
 # Encrypt Caesar quotes (English, key=7)
 printf "experience is the teacher of all things\nno one is so brave that he is not disturbed by something unexpected\ni had rather be first in a village than second at rome\nmen freely believe that which they desire\ni came i saw i conquered" > /tmp/caesar_quotes.txt && curl -s -X POST http://localhost:8080/cipher/encrypt \
   -F "file=@/tmp/caesar_quotes.txt" \
   -F "key=7" \
-  -F "language=en" | jq .
+  -F "language=no" \
+  -F "outputPath=$(pwd)/outputs/encrypted.txt" | jq .
 
 # Encrypt by file upload (English, key=3)
 printf "hello world" > /tmp/cipher_input.txt && curl -s -X POST http://localhost:8080/cipher/encrypt \
