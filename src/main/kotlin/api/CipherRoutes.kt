@@ -21,6 +21,7 @@ fun Route.cipherRoutes(service: CipherService) {
             description = "Encrypt a text file using the Caesar cipher"
             request {
                 multipartBody {
+                    part<ByteArray>("file") {}
                     part<String>("filePath") {}
                     part<String>("key") {}
                     part<String>("language") {}
@@ -42,6 +43,7 @@ fun Route.cipherRoutes(service: CipherService) {
             description = "Decrypt a text file using the Caesar cipher"
             request {
                 multipartBody {
+                    part<ByteArray>("file") {}
                     part<String>("filePath") {}
                     part<String>("key") {}
                     part<String>("language") {}
