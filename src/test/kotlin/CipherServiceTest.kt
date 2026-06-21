@@ -29,6 +29,7 @@ class CipherServiceTest {
         }
         val result = service.process(FileInput.FromPath(file.absolutePath), 3, Language.EN, null, encrypt = false)
         assertEquals("hello", result.text)
+        assertNull(result.warning)
     }
 
     @Test

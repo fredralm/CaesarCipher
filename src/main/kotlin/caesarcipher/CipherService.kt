@@ -33,7 +33,7 @@ class CipherService {
                 logger.info("[$operation] written to $outputPath")
             } catch (e: FileIOException) {
                 if (e.code == FileIOException.Code.WRITE_FAILED) {
-                    warning = e.message
+                    warning = e.message ?: "Could not write to $outputPath"
                     logger.error("[$operation] failed to write to $outputPath: ${e.message}")
                 } else {
                     throw e
