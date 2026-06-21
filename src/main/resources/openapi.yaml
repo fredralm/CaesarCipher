@@ -1,0 +1,112 @@
+openapi: "3.0.3"
+info:
+  title: Caesar Cipher API
+  version: "1.0"
+  description: Encrypt and decrypt text files using the Caesar cipher
+servers:
+  - url: http://localhost:8080
+paths:
+  /cipher/encrypt:
+    post:
+      summary: Encrypt a text file
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Text file to encrypt (mutually exclusive with filePath)
+                filePath:
+                  type: string
+                  description: Absolute server-side path (mutually exclusive with file)
+                key:
+                  type: integer
+                  description: Shift value — negative and oversized keys are normalised automatically
+                language:
+                  type: string
+                  enum: [en, no]
+                  description: "Alphabet: en (27 chars, a-z + space) or no (30 chars, includes æøå)"
+                outputPath:
+                  type: string
+                  description: Optional absolute path to write the encrypted result to
+      responses:
+        "200":
+          description: Text encrypted successfully (also returned when outputPath write fails — see warning field)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CipherResponse"
+        "400":
+          description: Missing or invalid field (key, language, or file/filePath conflict)
+        "403":
+          description: File exists but is not readable
+        "404":
+          description: File not found
+        "422":
+          description: Text contains an invalid character
+  /cipher/decrypt:
+    post:
+      summary: Decrypt a text file
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: Text file to decrypt (mutually exclusive with filePath)
+                filePath:
+                  type: string
+                  description: Absolute server-side path (mutually exclusive with file)
+                key:
+                  type: integer
+                  description: Shift value used during encryption
+                language:
+                  type: string
+                  enum: [en, no]
+                  description: "Alphabet: en (27 chars, a-z + space) or no (30 chars, includes æøå)"
+                outputPath:
+                  type: string
+                  description: Optional absolute path to write the decrypted result to
+      responses:
+        "200":
+          description: Text decrypted successfully (also returned when outputPath write fails — see warning field)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CipherResponse"
+        "400":
+          description: Missing or invalid field
+        "403":
+          description: File exists but is not readable
+        "404":
+          description: File not found
+        "422":
+          description: Text contains an invalid character
+components:
+  schemas:
+    CipherResponse:
+      type: object
+      required: [result, message]
+      properties:
+        result:
+          type: string
+          description: The ciphered text (always lowercase)
+        message:
+          type: string
+          description: Human-readable status message
+        outputPath:
+          type: string
+          nullable: true
+          description: Echoed back when provided in the request, even if the write failed
+        warning:
+          type: string
+          nullable: true
+          description: Populated if the result could not be written to outputPath

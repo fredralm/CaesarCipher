@@ -5,7 +5,6 @@ import caesarcipher.CipherService
 import caesarcipher.FileIOException
 import caesarcipher.FileInput
 import caesarcipher.Language
-import io.github.smiley4.ktorswaggerui.dsl.routing.post
 import io.ktor.http.*
 import io.ktor.http.content.*
 import io.ktor.server.application.*
@@ -17,47 +16,11 @@ import kotlinx.io.readByteArray
 
 fun Route.cipherRoutes(service: CipherService) {
     route("/cipher") {
-        post("/encrypt", {
-            description = "Encrypt a text file using the Caesar cipher"
-            request {
-                multipartBody {
-                    part<ByteArray>("file") {}
-                    part<String>("filePath") {}
-                    part<String>("key") {}
-                    part<String>("language") {}
-                    part<String>("outputPath") {}
-                }
-            }
-            response {
-                HttpStatusCode.OK to { body<CipherResponse>() }
-                HttpStatusCode.BadRequest to { description = "Missing or invalid field" }
-                HttpStatusCode.NotFound to { description = "filePath does not exist" }
-                HttpStatusCode.Forbidden to { description = "filePath exists but is not readable" }
-                HttpStatusCode.UnprocessableEntity to { description = "Text contains an invalid character" }
-            }
-        }) {
+        post("/encrypt") {
             handleCipher(call, service, encrypt = true)
         }
 
-        post("/decrypt", {
-            description = "Decrypt a text file using the Caesar cipher"
-            request {
-                multipartBody {
-                    part<ByteArray>("file") {}
-                    part<String>("filePath") {}
-                    part<String>("key") {}
-                    part<String>("language") {}
-                    part<String>("outputPath") {}
-                }
-            }
-            response {
-                HttpStatusCode.OK to { body<CipherResponse>() }
-                HttpStatusCode.BadRequest to { description = "Missing or invalid field" }
-                HttpStatusCode.NotFound to { description = "filePath does not exist" }
-                HttpStatusCode.Forbidden to { description = "filePath exists but is not readable" }
-                HttpStatusCode.UnprocessableEntity to { description = "Text contains an invalid character" }
-            }
-        }) {
+        post("/decrypt") {
             handleCipher(call, service, encrypt = false)
         }
     }
