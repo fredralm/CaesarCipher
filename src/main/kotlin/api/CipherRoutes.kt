@@ -40,10 +40,10 @@ private suspend fun handleCipher(
     call.receiveMultipart().forEachPart { part ->
         when (part) {
             is PartData.FormItem -> when (part.name) {
-                "filePath" -> filePath = part.value
+                "filePath" -> filePath = part.value.takeIf { it.isNotBlank() }
                 "key" -> keyStr = part.value
                 "language" -> languageStr = part.value
-                "outputPath" -> outputPath = part.value
+                "outputPath" -> outputPath = part.value.takeIf { it.isNotBlank() }
             }
             is PartData.FileItem -> if (part.name == "file") {
                 fileBytes = part.provider().readRemaining().readByteArray()
@@ -68,9 +68,10 @@ private suspend fun handleCipher(
         )
     }
 
+    val resolvedFilePath = filePath
     val input: FileInput = when {
-        fileBytes != null && filePath == null -> FileInput.FromBytes(fileBytes)
-        filePath != null && fileBytes == null -> FileInput.FromPath(filePath)
+        fileBytes != null && resolvedFilePath == null -> FileInput.FromBytes(fileBytes)
+        resolvedFilePath != null && fileBytes == null -> FileInput.FromPath(resolvedFilePath)
         else -> return call.respond(
             HttpStatusCode.BadRequest,
             CipherResponse("", "Provide exactly one of 'file' (upload) or 'filePath' (server path), not both or neither")
