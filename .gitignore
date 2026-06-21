@@ -45,3 +45,4 @@ bin/
 .DS_Store
 
 outputs/
+.claude/settings.local.json
