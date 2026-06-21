@@ -3,93 +3,81 @@
 # Start the server first: ./gradlew run
 # Requires: curl, jq
 
-BASE="http://localhost:8080"
+# Encrypt Caesar quotes (English, key=7)
+printf "experience is the teacher of all things\nno one is so brave that he is not disturbed by something unexpected\ni had rather be first in a village than second at rome\nmen freely believe that which they desire\ni came i saw i conquered" > /tmp/caesar_quotes.txt && curl -s -X POST http://localhost:8080/cipher/encrypt \
+  -F "file=@/tmp/caesar_quotes.txt" \
+  -F "key=7" \
+  -F "language=en" | jq .
 
-echo "=== Encrypt by file upload (English, key=3) ==="
-printf "hello world" > /tmp/cipher_input.txt
-curl -s -X POST "$BASE/cipher/encrypt" \
+# Encrypt by file upload (English, key=3)
+printf "hello world" > /tmp/cipher_input.txt && curl -s -X POST http://localhost:8080/cipher/encrypt \
   -F "file=@/tmp/cipher_input.txt" \
   -F "key=3" \
   -F "language=en" | jq .
 
-echo ""
-echo "=== Encrypt by file path (English, key=3) ==="
-curl -s -X POST "$BASE/cipher/encrypt" \
+# Encrypt by file path (English, key=3)
+printf "hello world" > /tmp/cipher_input.txt && curl -s -X POST http://localhost:8080/cipher/encrypt \
   -F "filePath=/tmp/cipher_input.txt" \
   -F "key=3" \
   -F "language=en" | jq .
 
-echo ""
-echo "=== Decrypt by file upload (English, key=3) ==="
-printf "khoorczruog" > /tmp/cipher_encrypted.txt
-curl -s -X POST "$BASE/cipher/decrypt" \
+# Decrypt by file upload (English, key=3)
+printf "khoorczruog" > /tmp/cipher_encrypted.txt && curl -s -X POST http://localhost:8080/cipher/decrypt \
   -F "file=@/tmp/cipher_encrypted.txt" \
   -F "key=3" \
   -F "language=en" | jq .
 
-echo ""
-echo "=== Norwegian alphabet (key=5) ==="
-printf "hei æøå" > /tmp/cipher_no.txt
-curl -s -X POST "$BASE/cipher/encrypt" \
+# Norwegian alphabet (key=5)
+printf "hei æøå" > /tmp/cipher_no.txt && curl -s -X POST http://localhost:8080/cipher/encrypt \
   -F "file=@/tmp/cipher_no.txt" \
   -F "key=5" \
   -F "language=no" | jq .
 
-echo ""
-echo "=== Encrypt and write result to output file ==="
-curl -s -X POST "$BASE/cipher/encrypt" \
+# Encrypt and write result to output file
+printf "hello world" > /tmp/cipher_input.txt && curl -s -X POST http://localhost:8080/cipher/encrypt \
   -F "filePath=/tmp/cipher_input.txt" \
   -F "key=3" \
   -F "language=en" \
   -F "outputPath=/tmp/cipher_output.txt" | jq .
-echo "(result written to /tmp/cipher_output.txt)"
 
-echo ""
-echo "=== Negative key (key=-1 wraps to key=26 for English) ==="
-curl -s -X POST "$BASE/cipher/encrypt" \
+# Negative key (key=-1 wraps to key=26 for English)
+printf "hello world" > /tmp/cipher_input.txt && curl -s -X POST http://localhost:8080/cipher/encrypt \
   -F "file=@/tmp/cipher_input.txt" \
   -F "key=-1" \
   -F "language=en" | jq .
 
-echo ""
-echo "=== Error: missing key (expect 400) ==="
-curl -s -X POST "$BASE/cipher/encrypt" \
+# Error: missing key (expect 400)
+printf "hello world" > /tmp/cipher_input.txt && curl -s -X POST http://localhost:8080/cipher/encrypt \
   -F "file=@/tmp/cipher_input.txt" \
   -F "language=en" | jq .
 
-echo ""
-echo "=== Error: invalid language (expect 400) ==="
-curl -s -X POST "$BASE/cipher/encrypt" \
+# Error: invalid language (expect 400)
+printf "hello world" > /tmp/cipher_input.txt && curl -s -X POST http://localhost:8080/cipher/encrypt \
   -F "file=@/tmp/cipher_input.txt" \
   -F "key=3" \
   -F "language=fr" | jq .
 
-echo ""
-echo "=== Error: both file and filePath provided (expect 400) ==="
-curl -s -X POST "$BASE/cipher/encrypt" \
+# Error: both file and filePath provided (expect 400)
+printf "hello world" > /tmp/cipher_input.txt && curl -s -X POST http://localhost:8080/cipher/encrypt \
   -F "file=@/tmp/cipher_input.txt" \
   -F "filePath=/tmp/cipher_input.txt" \
   -F "key=3" \
   -F "language=en" | jq .
 
-echo ""
-echo "=== Error: file not found (expect 404) ==="
-curl -s -X POST "$BASE/cipher/encrypt" \
+# Error: file not found (expect 404)
+curl -s -X POST http://localhost:8080/cipher/encrypt \
   -F "filePath=/tmp/no-such-file.txt" \
   -F "key=3" \
   -F "language=en" | jq .
 
-echo ""
-echo "=== Error: invalid character in file (expect 422) ==="
-printf "hello123" > /tmp/cipher_invalid.txt
-curl -s -X POST "$BASE/cipher/encrypt" \
+# Error: invalid character in file (expect 422)
+printf "hello123" > /tmp/cipher_invalid.txt && curl -s -X POST http://localhost:8080/cipher/encrypt \
   -F "file=@/tmp/cipher_invalid.txt" \
   -F "key=3" \
   -F "language=en" | jq .
 
-echo ""
-echo "=== Warning: unwritable output path (expect 200 with warning) ==="
-curl -s -X POST "$BASE/cipher/encrypt" \
+# Warning: unwritable output path (expect 200 with warning)
+printf "hello world" > /tmp/cipher_input.txt && curl -s -X POST http://localhost:8080/cipher/encrypt \
   -F "file=@/tmp/cipher_input.txt" \
   -F "key=3" \
   -F "language=en" \
